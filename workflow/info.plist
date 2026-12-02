@@ -363,7 +363,9 @@ battery=$(LC_ALL=C /usr/bin/pmset -g batt)
 
 A lower limit stops charging above that level. The battery drains toward it during normal use on battery power.
 
-Requires Apple silicon and macOS Tahoe 26.4 or later. The included helper uses the private macOS PowerUI interface, which may change with macOS updates.</string>
+Requires Apple silicon and macOS Tahoe 26.4 or later. The included helper uses the private macOS PowerUI interface, which may change with macOS updates.
+
+The workflow and its icons were created with AI assistance.</string>
 	<key>uidata</key>
 	<dict>
 		<key>72F63787-3FA7-4382-946B-95E0F5C572A0</key>

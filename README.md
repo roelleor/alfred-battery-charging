@@ -47,4 +47,4 @@ This compiles the helper from [battery-charge.m](workflow/battery-charge.m) and 
 
 ## Development disclosure
 
-AI tools helped develop the workflow and create the Top Up Disable icon.
+The workflow and its icons were created with AI assistance.
