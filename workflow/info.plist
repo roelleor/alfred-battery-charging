@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>com.roelbousardt.alfred.batterycharging</string>
+	<key>connections</key>
+	<dict>
+		<key>72F63787-3FA7-4382-946B-95E0F5C572A0</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>81634C00-1125-4F0E-9521-4CEF23AB68A3</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>B2090C43-CBF6-4952-A2A8-6A13C7CDC5DA</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>B89BDD8D-C784-472B-AF7F-9668AD02DA9F</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>B89BDD8D-C784-472B-AF7F-9668AD02DA9F</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>81634C00-1125-4F0E-9521-4CEF23AB68A3</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>C80C5A69-035A-4936-A8A2-85F699B56DA3</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>81634C00-1125-4F0E-9521-4CEF23AB68A3</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>CA55B945-40D7-4967-AACE-DCCA5C6D764E</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>72F63787-3FA7-4382-946B-95E0F5C572A0</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>4BA428C0-1D95-4588-ACD8-CA83F6B8FFF7</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>8D1C5826-9077-4E58-8E9F-35A936690513</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+		<key>8D1C5826-9077-4E58-8E9F-35A936690513</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>81634C00-1125-4F0E-9521-4CEF23AB68A3</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string></string>
+	<key>description</key>
+	<string>Use the built-in macOS battery charge limit and Charge to Full Now.</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Battery Charging</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>lastpathcomponent</key>
+				<false/>
+				<key>onlyshowifquerypopulated</key>
+				<true/>
+				<key>removeextension</key>
+				<false/>
+				<key>text</key>
+				<string>{query}</string>
+				<key>title</key>
+				<string>Battery Charging</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.notification</string>
+			<key>uid</key>
+			<string>81634C00-1125-4F0E-9521-4CEF23AB68A3</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>top up enable||charge top up enable</string>
+				<key>subtext</key>
+				<string>Temporarily charge to 100% using macOS</string>
+				<key>withspace</key>
+				<false/>
+				<key>text</key>
+				<string>Top Up Enable</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>CA55B945-40D7-4967-AACE-DCCA5C6D764E</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>#!/bin/bash
+./battery-charge full 2&gt;&amp;1
+</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>72F63787-3FA7-4382-946B-95E0F5C572A0</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>charge limit</string>
+				<key>queuedelaycustom</key>
+				<integer>0</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>2</integer>
+				<key>runningsubtext</key>
+				<string>Choose 80, 85, 90, 95, or 100</string>
+				<key>script</key>
+				<string>#!/bin/bash
+/bin/bash ./charge-limit-result.sh "${1-}"
+</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Default 80% · Choices 80, 85, 90, 95, 100</string>
+				<key>title</key>
+				<string>Set Battery Charge Limit</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>B2090C43-CBF6-4952-A2A8-6A13C7CDC5DA</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>#!/bin/bash
+./battery-charge limit "${1-}" 2&gt;&amp;1
+</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>B89BDD8D-C784-472B-AF7F-9668AD02DA9F</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<false/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>charge status</string>
+				<key>queuedelaycustom</key>
+				<integer>0</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>2</integer>
+				<key>runningsubtext</key>
+				<string>Reading macOS charging status</string>
+				<key>script</key>
+				<string>#!/bin/bash
+setting=$(./battery-charge status 2&gt;/dev/null)
+battery=$(LC_ALL=C /usr/bin/pmset -g batt)
+/usr/bin/perl ./battery-status-result.pl "$setting" "$battery"
+</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Show the current charge limit, battery level, and top-up status</string>
+				<key>title</key>
+				<string>Battery Charging Status</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>C80C5A69-035A-4936-A8A2-85F699B56DA3</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>top up disable||charge top up disable</string>
+				<key>subtext</key>
+				<string>Cancel the top-up and restore your normal charge limit</string>
+				<key>withspace</key>
+				<false/>
+				<key>text</key>
+				<string>Top Up Disable</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>4BA428C0-1D95-4588-ACD8-CA83F6B8FFF7</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>#!/bin/bash
+./battery-charge disable-top-up 2&gt;&amp;1
+</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>8D1C5826-9077-4E58-8E9F-35A936690513</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>## Battery Charging
+
+- `charge status` shows the current limit, battery percentage, and top-up status as you type.
+- `top up` or `charge` shows both top-up commands.
+- `top up enable` requests the temporary macOS Charge to Full Now override.
+- `top up disable` cancels the top-up and restores the previous charge limit.
+- `charge limit` cancels the charge-limit override and sets the limit to 80%.
+- `charge limit 90` sets another native limit. Choose 80, 85, 90, 95, or 100. 100 removes the limit until you set a lower one.
+
+A lower limit stops charging above that level. The battery drains toward it during normal use on battery power.
+
+Requires Apple silicon and macOS Tahoe 26.4 or later. The included helper uses the private macOS PowerUI interface, which may change with macOS updates.</string>
+	<key>uidata</key>
+	<dict>
+		<key>72F63787-3FA7-4382-946B-95E0F5C572A0</key>
+		<dict>
+			<key>xpos</key>
+			<real>275.0</real>
+			<key>ypos</key>
+			<real>80.0</real>
+		</dict>
+		<key>81634C00-1125-4F0E-9521-4CEF23AB68A3</key>
+		<dict>
+			<key>xpos</key>
+			<real>470.0</real>
+			<key>ypos</key>
+			<real>290.0</real>
+		</dict>
+		<key>B2090C43-CBF6-4952-A2A8-6A13C7CDC5DA</key>
+		<dict>
+			<key>xpos</key>
+			<real>80.0</real>
+			<key>ypos</key>
+			<real>360.0</real>
+		</dict>
+		<key>B89BDD8D-C784-472B-AF7F-9668AD02DA9F</key>
+		<dict>
+			<key>xpos</key>
+			<real>275.0</real>
+			<key>ypos</key>
+			<real>360.0</real>
+		</dict>
+		<key>C80C5A69-035A-4936-A8A2-85F699B56DA3</key>
+		<dict>
+			<key>xpos</key>
+			<real>80.0</real>
+			<key>ypos</key>
+			<real>500.0</real>
+		</dict>
+		<key>CA55B945-40D7-4967-AACE-DCCA5C6D764E</key>
+		<dict>
+			<key>xpos</key>
+			<real>80.0</real>
+			<key>ypos</key>
+			<real>80.0</real>
+		</dict>
+		<key>4BA428C0-1D95-4588-ACD8-CA83F6B8FFF7</key>
+		<dict>
+			<key>xpos</key>
+			<integer>80</integer>
+			<key>ypos</key>
+			<integer>220</integer>
+		</dict>
+		<key>8D1C5826-9077-4E58-8E9F-35A936690513</key>
+		<dict>
+			<key>xpos</key>
+			<integer>275</integer>
+			<key>ypos</key>
+			<integer>220</integer>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array/>
+	<key>version</key>
+	<string>1.2</string>
+	<key>webaddress</key>
+	<string></string>
+</dict>
+</plist>
