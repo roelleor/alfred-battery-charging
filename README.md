@@ -44,3 +44,7 @@ python3 build-workflow.py
 ```
 
 This compiles the helper from [battery-charge.m](workflow/battery-charge.m) and rebuilds `Battery Charging.alfredworkflow` in the repository root.
+
+## Development disclosure
+
+AI tools helped develop the workflow and create the Top Up Disable icon.
