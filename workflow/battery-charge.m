@@ -53,9 +53,9 @@ static id<BatteryChargeClient> makeClient(void) {
     return client;
 }
 
-static int topUp(id<BatteryChargeClient> client, NSUInteger mode) {
+static int topUp(id<BatteryChargeClient> client, NSUInteger mode, BOOL timed) {
     if (mode == ChargeLimitTemporarilyOverridden) {
-        return report(@"Charge to Full Now is already active.", 0);
+        return timed ? 0 : report(@"Charge to Full Now is already active.", 0);
     }
 
     NSError *error = nil;
@@ -63,6 +63,10 @@ static int topUp(id<BatteryChargeClient> client, NSUInteger mode) {
     if (mode != ChargeLimitOff) {
         accepted = [client temporarilyDisableMCL:&error];
     } else {
+        // Only a charge-limit override can be reversed by stopTopUp.
+        if (timed) {
+            return failure(@"Set a charge limit below 100% first.", nil);
+        }
         NSUInteger state = 0, limit = 0;
         BOOL allowed = NO;
         if (![client smartChargingUIState:&state chargeLimit:&limit
@@ -77,7 +81,7 @@ static int topUp(id<BatteryChargeClient> client, NSUInteger mode) {
     if (!accepted || error != nil) {
         return failure(@"macOS did not accept Charge to Full Now.", error);
     }
-    return report(@"Requested Charge to Full Now from macOS.", 0);
+    return timed ? 0 : report(@"Requested Charge to Full Now from macOS.", 0);
 }
 
 // Cancel a charge-limit override and let macOS restore the saved limit.
@@ -161,7 +165,8 @@ int main(int argc, const char *argv[]) {
         NSString *command = [NSString stringWithUTF8String:argv[1]];
         BOOL settingLimit = [command isEqualToString:@"limit"];
         BOOL readingStatus = [command isEqualToString:@"status"];
-        BOOL requestingFull = [command isEqualToString:@"full"];
+        BOOL timed = [command isEqualToString:@"timed-full"];
+        BOOL requestingFull = timed || [command isEqualToString:@"full"];
         BOOL stoppingTopUp = [command isEqualToString:@"disable-top-up"];
         unsigned char target = 80;
         if (settingLimit && argc > 2) {
@@ -204,7 +209,7 @@ int main(int argc, const char *argv[]) {
             if (stoppingTopUp) {
                 return stopTopUp(client, mode);
             }
-            return settingLimit ? setLimit(client, target, mode) : topUp(client, mode);
+            return settingLimit ? setLimit(client, target, mode) : topUp(client, mode, timed);
         } @catch (NSException *exception) {
             return failure(@"macOS charging controls are unavailable on this version.", nil);
         }

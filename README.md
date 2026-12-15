@@ -22,18 +22,25 @@ Verified on macOS 26.6.2 with Alfred 5.7.3. The download includes the compiled h
 
 | Type in Alfred | What it does |
 | --- | --- |
-| `charge` | Shows the battery commands, including both Top Up options. |
-| `charge status` | Shows your battery percentage, current limit, and whether a charge-limit top-up is active. |
+| `charge` | Shows Battery Charging Status, Set Battery Charge Limit, and the Top Up menu. |
+| `charge status` | Shows your battery percentage, current limit, top-up status, and any active end time. |
 | `charge limit` | Sets the charge limit to 80%. |
 | `charge limit 85`, `charge limit 90`, or `charge limit 95` | Sets the selected charge limit. |
 | `charge limit 100` | Turns the charge limit off. |
-| `top up` | Shows **Top Up Enable** and **Top Up Disable**. |
+| `top up` | Shows the current battery and timer status alongside **Enable**, **Until**, and **Disable**. |
 | `top up enable` | Requests macOS’s **Charge to Full Now** override. |
-| `top up disable` | Cancels an active charge-limit override and resumes the saved limit. |
+| `top up until 17:30` | Starts a top-up now and restores the saved charge limit at 17:30. |
+| `top up disable` | Cancels the timer and resumes the saved charge limit. |
 
-The full shortcuts `charge top up enable` and `charge top up disable` work too.
+You can also prefix any top-up command with `charge`, for example `charge top up until 17:30`.
 
-For example, set `charge limit 85` for everyday use. Before heading out, run `top up enable` to charge toward 100%. To resume the 85% limit, choose **Top Up Disable**, identified by the red prohibition sign over its battery icon.
+## Timed top-ups
+
+With a limit of 80% to 95% set, type `top up until 17`, `top up until 1730`, or `top up until 17:30`. Alfred previews the new end time and time remaining. The current status stays visible below the command so you can compare it with the existing timer. If the time has passed, the preview says **tomorrow**. Press Return to start charging toward 100%. The time controls when the normal limit resumes. It doesn't guarantee the battery will be full by then.
+
+A new `until` replaces the previous timer. Use `top up disable` to end early or `top up enable` to continue without a timer. Setting a charge limit also cancels the timer.
+
+The workflow schedules a temporary user LaunchAgent in `~/Library/LaunchAgents`. If your Mac is asleep at the deadline, the job runs on wake. If you're logged out, it checks for a missed deadline at login. The job removes itself after restoring the limit. Cancel a pending timer before deleting the workflow.
 
 ## Build from source
 
@@ -44,6 +51,8 @@ python3 build-workflow.py
 ```
 
 This compiles the helper from [battery-charge.m](workflow/battery-charge.m) and rebuilds `Battery Charging.alfredworkflow` in the repository root.
+
+Run `/usr/bin/prove tests/top-up.t` to test time parsing and timer transitions with simulated battery and scheduler commands.
 
 ## Development disclosure
 
