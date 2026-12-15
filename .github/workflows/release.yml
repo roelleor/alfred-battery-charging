@@ -1,0 +1,26 @@
+name: Publish Alfred workflow
+
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify the packaged workflow matches the tag and source
+        run: |
+          python3 .github/verify-package.py "$GITHUB_REF_NAME"
+          cp 'Battery Charging.alfredworkflow' Battery-Charging.alfredworkflow
+      - name: Publish the tagged package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" Battery-Charging.alfredworkflow \
+            --verify-tag --title "Battery Charging $GITHUB_REF_NAME" --notes-from-tag
