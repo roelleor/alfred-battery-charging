@@ -172,6 +172,10 @@ sub charge {
 
 sub run {
     my ($command, $value) = @_;
+    if ($command eq 'download-update') {
+        require(dirname($script) . '/updates.pl');
+        exec '/usr/bin/open', BatteryUpdates::download_url() or die "Could not open the download.\n";
+    }
     if ($command eq 'preview') {
         my $status = eval { capture($helper, 'status') };
         print encode_json({ items => [preview($value // '', time, $status)] }), "\n";

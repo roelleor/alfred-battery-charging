@@ -2,17 +2,21 @@
 
 # Alfred Battery Charging
 
+[![Release downloads](https://img.shields.io/github/downloads/roelleor/alfred-battery-charging/total?label=release%20downloads)](https://github.com/roelleor/alfred-battery-charging/releases)
+
 An Alfred workflow for the Mac battery charge limit. Check your battery status, set a charge limit for everyday use, or temporarily charge to 100% before unplugging.
 
-**[Download Battery Charging.alfredworkflow](https://github.com/roelleor/alfred-battery-charging/raw/refs/heads/main/Battery%20Charging.alfredworkflow)**
+**[Download the latest Battery Charging workflow](https://github.com/roelleor/alfred-battery-charging/releases/latest/download/Battery-Charging.alfredworkflow)**
 
 Double-click the downloaded file, choose **Import** in Alfred, then type `charge` to see the available commands.
 
-## What’s new in 1.4
+## What’s new in 1.5
 
-Leaving at 17:30? Type `top up until 17:30` to charge toward 100% now and restore your usual limit at 17:30. Both `top up` and `charge status` show the active timer.
+Type `charge status` or `top up`. When a newer version is available, select **Update available** and press Return to download it. Open the downloaded file to confirm the update in Alfred. If you have 1.4 or earlier, use the download link above once to get this feature.
 
-Version 1.4 reuses one [background agent](#background-activity) for every timer. macOS may notify you when it’s first registered. Changing the time or starting another top-up no longer registers a new background item.
+The workflow checks GitHub’s public release information in the background when you use these commands. It caches the result for a day and waits an hour before retrying a failed check. It sends no battery readings or timer settings. Checking for an update does not download the workflow.
+
+The badge counts downloads of GitHub release files starting with v1.4. It excludes earlier direct file links and counts repeat downloads.
 
 ## Compatibility
 
@@ -64,7 +68,11 @@ python3 build-workflow.py
 
 This compiles the helper from [battery-charge.m](workflow/battery-charge.m) and rebuilds `Battery Charging.alfredworkflow` in the repository root.
 
-Run `/usr/bin/prove tests/top-up.t` to test time parsing and timer transitions with simulated battery and scheduler commands. After rebuilding, run `python3 tests/timer.py` to exercise the packaged timer with a temporary deadline and a harmless callback.
+Run `/usr/bin/prove tests/*.t` to test timers, command results, and update checks with simulated battery, scheduler, and network responses. After rebuilding, run `python3 tests/timer.py` to exercise the packaged timer with a temporary deadline and a harmless callback.
+
+## Publishing a release
+
+Update the version in `workflow/info.plist`, rebuild, and commit the source and package together. Push an annotated tag matching that version, for example `v1.6`. GitHub Actions checks the package against the tag and source, then publishes it as `Battery-Charging.alfredworkflow` using the tag message as release notes. The README and Alfred always link to that filename on the latest release.
 
 ## Development disclosure
 

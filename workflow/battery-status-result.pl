@@ -95,4 +95,10 @@ if (defined $query) {
     # Keep Return on the requested command once the user begins typing.
     @items = $query =~ /\S/ ? (@commands, $status) : ($status, @commands);
 }
-print encode_json({ items => \@items }), "\n";
+my $results = { items => \@items };
+# A missing cache or offline update service must never hide battery controls.
+eval {
+    require "$FindBin::Bin/updates.pl";
+    BatteryUpdates::add_notice($results);
+};
+print encode_json($results), "\n";

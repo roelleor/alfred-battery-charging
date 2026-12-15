@@ -36,7 +36,7 @@
 		<array>
 			<dict>
 				<key>destinationuid</key>
-				<string>81634C00-1125-4F0E-9521-4CEF23AB68A3</string>
+				<string>4E5BA204-5D19-427F-90D9-97CDC3311413</string>
 				<key>modifiers</key>
 				<integer>0</integer>
 				<key>modifiersubtext</key>
@@ -322,6 +322,8 @@ battery=$(LC_ALL=C /usr/bin/pmset -g batt)
 - `charge limit` cancels the charge-limit override and sets the limit to 80%.
 - `charge limit 90` sets another native limit. Choose 80, 85, 90, 95, or 100. 100 removes the limit until you set a lower one.
 
+When you use `charge status` or `top up`, the workflow checks GitHub for updates in the background. Select Update available to download the latest workflow, then open the file to import it in Alfred.
+
 Timed top-ups share one background agent. macOS may show a notification when the agent is first registered. It runs only while a timer is pending. Before deleting the workflow, cancel any timer and run `/usr/bin/perl ./top-up.pl uninstall` from the installed workflow folder.
 
 A lower limit stops charging above that level. The battery drains toward it during normal use on battery power.
@@ -377,7 +379,7 @@ The workflow and its icons were created with AI assistance.</string>
 	<key>userconfigurationconfig</key>
 	<array/>
 	<key>version</key>
-	<string>1.4</string>
+	<string>1.5</string>
 	<key>webaddress</key>
 	<string></string>
 </dict>
