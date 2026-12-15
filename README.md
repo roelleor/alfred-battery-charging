@@ -8,6 +8,12 @@ An Alfred workflow for the Mac battery charge limit. Check your battery status, 
 
 Double-click the downloaded file, choose **Import** in Alfred, then type `charge` to see the available commands.
 
+## What’s new in 1.4
+
+Leaving at 17:30? Type `top up until 17:30` to charge toward 100% now and restore your usual limit at 17:30. Both `top up` and `charge status` show the active timer.
+
+Version 1.4 reuses one [background agent](#background-activity) for every timer. macOS may notify you when it’s first registered. Changing the time or starting another top-up no longer registers a new background item.
+
 ## Compatibility
 
 | Requirement | Details |
@@ -40,7 +46,13 @@ With a limit of 80% to 95% set, type `top up until 17`, `top up until 1730`, or 
 
 A new `until` replaces the previous timer. Use `top up disable` to end early or `top up enable` to continue without a timer. Setting a charge limit also cancels the timer.
 
-The workflow schedules a temporary user LaunchAgent in `~/Library/LaunchAgents`. If your Mac is asleep at the deadline, the job runs on wake. If you're logged out, it checks for a missed deadline at login. The job removes itself after restoring the limit. Cancel a pending timer before deleting the workflow.
+### Background activity
+
+The first timed top-up registers one user LaunchAgent, `com.roelbousardt.alfred.batterycharging.timer`. macOS may show a background activity notification at registration. Subsequent timers reuse the same agent. Changing the end time updates a deadline file in Alfred’s Workflow Data folder.
+
+The helper waits for a deadline or a change to that file without polling. If your Mac sleeps through the deadline, it checks on wake. If you're logged out, it checks at your next login. After expiry or cancellation the helper exits and the agent stays registered for next time.
+
+Before deleting the workflow, cancel any active timer with `top up disable`. In Alfred Preferences, open the installed workflow’s folder in Terminal and run `/usr/bin/perl ./top-up.pl uninstall` to remove its agent.
 
 ## Build from source
 
@@ -52,7 +64,7 @@ python3 build-workflow.py
 
 This compiles the helper from [battery-charge.m](workflow/battery-charge.m) and rebuilds `Battery Charging.alfredworkflow` in the repository root.
 
-Run `/usr/bin/prove tests/top-up.t` to test time parsing and timer transitions with simulated battery and scheduler commands.
+Run `/usr/bin/prove tests/top-up.t` to test time parsing and timer transitions with simulated battery and scheduler commands. After rebuilding, run `python3 tests/timer.py` to exercise the packaged timer with a temporary deadline and a harmless callback.
 
 ## Development disclosure
 

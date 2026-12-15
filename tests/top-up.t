@@ -31,22 +31,31 @@ is preview('0:15', $year_end)->{arg}, $year_end + 1200, 'next calendar year';
 ok !preview('17', $now, 'Mode: 0, limit: 100,')->{valid}, 'cannot restore an absent limit';
 like preview('17', $now, 'Mode: 1, limit: 85,')->{subtitle}, qr/85%/, 'preview saved limit';
 
-my (@calls, %loaded);
-my ($reject_job, $reject_charge);
+my (@calls, @registrations);
+my ($loaded, $reject_job, $reject_charge, $reject_start, $starts);
+my $label = 'com.roelbousardt.alfred.batterycharging.timer';
+my $plist = "$ENV{HOME}/Library/LaunchAgents/$label.plist";
 {
     no warnings qw(redefine once);
     *main::charge = sub {
         push @calls, join(' ', @_);
         return !$reject_charge;
     };
+    *main::registered = sub { return $loaded };
     *main::launchctl = sub {
-        my ($action, $target) = @_;
+        my ($action, $target, $file) = @_;
+        if ($action eq 'kickstart') {
+            die "unexpected start" unless $loaded && $target eq "gui/$</$label" && defined read_deadline();
+            ++$starts;
+            return !$reject_start;
+        }
+        push @registrations, join(' ', @_);
         if ($action eq 'bootstrap') {
             return 0 if $reject_job;
-            $loaded{current_job()->{Label}} = 1;
-        } else {
-            $target =~ s{^gui/\d+/}{};
-            delete $loaded{$target};
+            die 'unexpected agent' unless $file eq $plist;
+            $loaded = 1;
+        } elsif ($target eq "gui/$</$label") {
+            $loaded = 0;
         }
         return 1;
     };
@@ -61,49 +70,62 @@ sub output {
 }
 
 my $end = (int(time / 60) + 60) * 60;
-output('until', $end);
-my $a = current_job();
-is_deeply [keys %loaded], [$a->{Label}], 'one job after scheduling';
-is output('deadline'), end_time($end, time), 'status reads saved time';
-output('expire', $a->{Label});
-is_deeply \@calls, ['timed-full'], 'early callback leaves top-up active';
-
-output('until', $end + 3600);
-my $b = current_job();
-isnt $b->{Label}, $a->{Label}, 'each job has a new identifier';
-is_deeply [keys %loaded], [$b->{Label}], 'new time unloads the previous job';
-is output('deadline'), end_time($end + 3600, time), 'status reads updated time';
+is output('deadline'), '', 'no deadline before first use';
+ok !-e $plist, 'reading status does not install an agent';
 $reject_job = 1;
 eval { output('until', $end) };
-like $@, qr/Could not start/, 'failed scheduling is reported';
-is_deeply current_job(), $b, 'failed scheduling preserves the previous deadline';
-is scalar @calls, 2, 'no battery change after scheduling failure';
+like $@, qr/Could not register/, 'failed registration is reported';
+is_deeply \@calls, [], 'no battery change after scheduling failure';
+is output('deadline'), '', 'no deadline on failed registration';
 $reject_job = 0;
+@registrations = ();
+output('until', $end);
+my $agent = decode_json(capture('/usr/bin/plutil', '-convert', 'json', '-o', '-', $plist));
+is $agent->{Label}, $label, 'stable agent identifier';
+is $agent->{ProgramArguments}[1], 'timer', 'agent waits using the native helper';
+my $queue = $agent->{QueueDirectories}[0];
+is $agent->{ProgramArguments}[2], $queue, 'helper watches the launchd queue';
+ok !exists $agent->{StartCalendarInterval}, 'no per-deadline scheduling in the plist';
+is_deeply \@registrations, ["bootstrap gui/$< $plist"], 'one registration';
+is $starts, 1, 'start the agent explicitly after publishing the deadline';
+my $inode = (stat $plist)[1];
+is output('deadline'), end_time($end, time), 'status reads saved time';
+output('expire', $end);
+is_deeply \@calls, ['timed-full'], 'early callback leaves top-up active';
+eval { output('uninstall') };
+like $@, qr/Cancel the active timer/, 'cannot uninstall during a timer';
+
+output('until', $end + 3600);
+is output('deadline'), end_time($end + 3600, time), 'status reads updated time';
+is $starts, 2, 'replacement ensures the same agent is running';
+$reject_start = 1;
+eval { output('until', $end) };
+like $@, qr/Could not start the timer agent/, 'agent startup failure is reported';
+is read_deadline(), $end + 3600, 'startup failure rolls back the deadline';
+is_deeply \@calls, ['timed-full', 'timed-full'], 'no battery change when the agent fails to start';
+$reject_start = 0;
 $reject_charge = 1;
 eval { output('until', $end) };
 like $@, qr/Could not start/, 'rejected top-up is reported';
-is_deeply [keys %loaded], [$b->{Label}], 'failed replacement unloads only the new timer';
-is_deeply current_job(), $b, 'keeps the previous job on disk';
+is read_deadline(), $end + 3600, 'keeps the previous deadline on disk';
 $reject_charge = 0;
-
-$b->{ProgramArguments}[-1] = time - 60;
-save_job($b);
+my $past = time - 60;
+save_deadline($past);
 @calls = ();
-output('expire', $a->{Label});
+output('expire', $past - 60);
 is scalar @calls, 0, 'stale callback cannot end the newer top-up';
-output('expire', $b->{Label});
-output('expire', $b->{Label});
+output('expire', $past);
+output('expire', $past);
 is_deeply \@calls, ['disable-top-up'], 'overdue callback restores exactly once';
 is output('deadline'), '', 'no deadline after expiry';
-is_deeply \%loaded, {}, 'expiry removes job';
+ok !-e "$queue/deadline", 'the queue empties on expiry';
 for my $command ('disable-top-up', 'limit', 'full') {
     output('until', $end);
-    my $job = current_job();
     @calls = ();
     output($command, $command eq 'limit' ? ('85') : ());
     is output('deadline'), '', "$command clears status";
-    is_deeply \%loaded, {}, "$command unloads job";
-    output('expire', $job->{Label});
+    ok !-e "$queue/deadline", "$command makes the agent dormant";
+    output('expire', $end);
     is_deeply \@calls, [$command eq 'limit' ? 'limit 85' : $command], "$command prevents later expiry";
 }
 output('until', $end);
@@ -111,11 +133,38 @@ $reject_charge = 1;
 output('limit', '80');
 is output('deadline'), end_time($end, time), 'rejected limit change keeps the timer';
 like output('disable-top-up'), qr/Timer cancelled/, 'explicit disable cancels even if macOS refuses';
-is_deeply \%loaded, {}, 'failed restore has no pending job after manual disable';
+ok !-e "$queue/deadline", 'failed restore has no pending job after manual disable';
 $reject_charge = 0;
 eval { output('until', time - 60) };
 like $@, qr/Choose a future time/, 'stale preview cannot silently switch to tomorrow';
-is_deeply \%loaded, {}, 'expired input creates no job';
+is_deeply \@registrations, ["bootstrap gui/$< $plist"], 'no registration changes across all timer transitions';
+is((stat $plist)[1], $inode, 'agent file never rewritten');
+output('uninstall');
+ok !$loaded && !-e $plist, 'explicit removal unloads and deletes the idle agent';
+
+my $legacy = "$ENV{HOME}/Library/LaunchAgents/com.roelbousardt.alfred.batterycharging.until.plist";
+my $old_label = 'com.roelbousardt.alfred.batterycharging.until.01234567-89AB-CDEF-0123-456789ABCDEF';
+open my $pipe, '|-', '/usr/bin/plutil', '-convert', 'xml1', '-o', $legacy, '-' or die $!;
+print $pipe encode_json({Label => $old_label, ProgramArguments => ['/usr/bin/perl', 'top-up.pl', 'expire', $old_label, "$end"]});
+close $pipe or die $!;
+@calls = ();
+is output('deadline'), end_time($end, time), 'older timer is still visible';
+$reject_job = 1;
+eval { output('install') };
+ok $@ && -e $legacy, 'failed migration leaves the existing agent in place';
+$reject_job = 0;
+$reject_start = 1;
+eval { output('install') };
+ok $@ && -e $legacy && !defined read_deadline(), 'failed startup preserves the original one-off timer';
+$reject_start = 0;
+output('install');
+is read_deadline(), $end, 'migration preserves the exact deadline';
+ok !-e $legacy && $loaded, 'only the reusable agent remains';
+is $registrations[-1], "bootout gui/$</$old_label", 'retired the old registration';
+output('expire', $old_label);
+is_deeply \@calls, [], 'migration and obsolete callbacks never change charging';
+output('disable-top-up');
+
 for my $mode (1, 3) {
     my $status = decode_json(capture('/usr/bin/perl', "$FindBin::Bin/../workflow/battery-status-result.pl",
         "Mode: $mode, limit: 100, available: 80, 100", '', '17:30 tomorrow'));

@@ -322,6 +322,8 @@ battery=$(LC_ALL=C /usr/bin/pmset -g batt)
 - `charge limit` cancels the charge-limit override and sets the limit to 80%.
 - `charge limit 90` sets another native limit. Choose 80, 85, 90, 95, or 100. 100 removes the limit until you set a lower one.
 
+Timed top-ups share one background agent. macOS may show a notification when the agent is first registered. It runs only while a timer is pending. Before deleting the workflow, cancel any timer and run `/usr/bin/perl ./top-up.pl uninstall` from the installed workflow folder.
+
 A lower limit stops charging above that level. The battery drains toward it during normal use on battery power.
 
 Requires Apple silicon and macOS Tahoe 26.4 or later. The included helper uses the private macOS PowerUI interface, which may change with macOS updates.
@@ -375,7 +377,7 @@ The workflow and its icons were created with AI assistance.</string>
 	<key>userconfigurationconfig</key>
 	<array/>
 	<key>version</key>
-	<string>1.3.1</string>
+	<string>1.4</string>
 	<key>webaddress</key>
 	<string></string>
 </dict>
